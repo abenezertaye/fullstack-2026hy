@@ -1,5 +1,18 @@
-const Header = (props) => {
-  return <h1>{props.course}</h1>;
+const Course = ({course})=>{
+  const total = course.parts.reduce((acc, cont)=>acc+cont.exercises, 0)
+  return (
+    <>
+      <Header course={course.name} />    
+      <Content parts={course.parts} />
+      <Total total={total} />
+    </>
+  )
+
+}
+
+
+const Header = ({course}) => {
+  return <h1>{course}</h1>;
 };
 
 const Parts = (props) => {
@@ -11,56 +24,45 @@ const Parts = (props) => {
   );
 };
 
-const Content = (props) => {
+const Content = ({parts}) => {
   return (
     <div>
-      <Parts name={props.part[0].name} exercises={props.part[0].exercises} />
-      <Parts name={props.part[1].name} exercises={props.part[1].exercises} />
-      <Parts name={props.part[2].name} exercises={props.part[2].exercises} />
+      <Parts name={parts[0].name} exercises={parts[0].exercises} />
+      <Parts name={parts[1].name} exercises={parts[1].exercises} />
+      <Parts name={parts[2].name} exercises={parts[2].exercises} />
     </div>
   );
 };
 
-const Total = (props) => {
-  return <p>Number of exercises {props.exercisesSum}</p>;
+const Total = ({total}) => {
+  return <p>Number of exercises {total}</p>;
 };
 
 const App = () => {
-
   const course = {
-    name:"Half Stack application development",
+    id: 1,
+    name: 'Half Stack application development',
     parts: [
       {
-        name: "Fundamentals of React",
+        name: 'Fundamentals of React',
         exercises: 10,
+        id: 1
       },
-
       {
-      name: "Using props to pass data",
-      exercises: 7,
+        name: 'Using props to pass data',
+        exercises: 7,
+        id: 2
       },
-
       {
-        name: "State of a component",
+        name: 'State of a component',
         exercises: 14,
+        id: 3
       }
     ]
   }
 
-  return (
-    <div>
-      {/**Header */}
-      <Header course={course.name} />
 
-      {/**Content */}
-      <Content part = {course.parts} />
-
-      {/**Total */}
-      <Total
-        exercisesSum={course.parts[0].exercises + course.parts[1].exercises + course.parts[2].exercises}
-      />
-    </div>
-  );
-};
+  return <Course course={course} />
+}
 
 export default App;
