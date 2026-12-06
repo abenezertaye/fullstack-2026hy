@@ -1,11 +1,15 @@
 import { useState } from "react";
-
-const Name = ({ name, number }) => <li>{name} {number}</li>
+import Form from "./components/Form";
+import Filter from "./components/Filter";
+import Render from "./components/Render";
 
 const App = () => {
-  const [persons, setPersons] = useState([{ name: "Arto Hellas", number:"0911941003" }]);
+  const [persons, setPersons] = useState([
+    { name: "Arto Hellas", number: "0911941003" },
+  ]);
   const [newName, setNewName] = useState("");
-  const [newNumber, setNewNumber]= useState("");
+  const [newNumber, setNewNumber] = useState("");
+  const [query, setQuery] = useState("");
 
   const addPerson = (event) => {
     event.preventDefault();
@@ -27,27 +31,21 @@ const App = () => {
 
   const handleNewName = (event) => setNewName(event.target.value);
   const handleNewNumber = (event) => setNewNumber(event.target.value);
+  const handleQuery = (event) => setQuery(event.target.value);
+
+  const queries = persons.filter((person) => person.name.includes(query));
 
   return (
     <div>
-      <h2>Phonebook</h2>
-      <form>
-        <div>
-          name: <input value={newName} onChange={handleNewName} />
-        </div>
-        <div>
-          number: <input type="number" value={newNumber} onChange={handleNewNumber} />
-        </div>
-        <div>
-          <button type="submit" onClick={addPerson}>
-            add
-          </button>
-        </div>
-      </form>
-      <h2>Numbers</h2>
-      {persons.map((person) => (
-        <Name key={person.name} name={person.name} number={person.number} />
-      ))}
+      <Filter query={query} handleQuery={handleQuery} />
+      <Form
+        newName={newName}
+        newNumber={newNumber}
+        handleNewName={handleNewName}
+        handleNewNumber={handleNewNumber}
+        addPerson={addPerson}
+      />
+      <Render queries={queries} />
     </div>
   );
 };
