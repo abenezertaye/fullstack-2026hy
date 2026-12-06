@@ -1,24 +1,29 @@
-import { useState } from 'react'
+import { useState } from "react";
 
-const Name = ({name}) => <li>{name}</li>
+const Name = ({ name }) => <li>{name}</li>;
 
 const App = () => {
-  const [persons, setPersons] = useState([
-    { name: 'Arto Hellas' }
-  ]) 
-  const [newName, setNewName] = useState('')
+  const [persons, setPersons] = useState([{ name: "Arto Hellas" }]);
+  const [newName, setNewName] = useState("");
 
-  const addPerson = (event)=>{
-    event.preventDefault()
-    const person = {
-      name:newName,
+  const addPerson = (event) => {
+    event.preventDefault();
+    if (!newName) {
+      return;
     }
-    setPersons(persons.concat(person))
-  }
+    const found = persons.find((person) => person.name === newName);
 
-  const handleNewName = (event)=>{
-    setNewName(event.target.value)
-  }
+    if (found) {
+      return alert(`${newName} is already added to the phonebook!`);
+    }
+    
+    const person = {
+      name: newName,
+    };
+    setPersons(persons.concat(person));
+  };
+
+  const handleNewName = (event) => setNewName(event.target.value);
 
   return (
     <div>
@@ -28,13 +33,17 @@ const App = () => {
           name: <input value={newName} onChange={handleNewName} />
         </div>
         <div>
-          <button type="submit" onClick={addPerson}>add</button>
+          <button type="submit" onClick={addPerson}>
+            add
+          </button>
         </div>
       </form>
       <h2>Numbers</h2>
-      {persons.map((person)=> <Name key={person.name} name={person.name}/>)}
+      {persons.map((person) => (
+        <Name key={person.name} name={person.name} />
+      ))}
     </div>
-  )
-}
+  );
+};
 
-export default App
+export default App;
