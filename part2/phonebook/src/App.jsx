@@ -1,15 +1,26 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import axios from "axios";
+
 import Form from "./components/Form";
 import Filter from "./components/Filter";
 import Render from "./components/Render";
 
 const App = () => {
-  const [persons, setPersons] = useState([
-    { name: "Arto Hellas", number: "0911941003" },
-  ]);
+  const [persons, setPersons] = useState([]);
   const [newName, setNewName] = useState("");
   const [newNumber, setNewNumber] = useState("");
   const [query, setQuery] = useState("");
+
+  const hook = () => {
+    axios
+      .get("http://localhost:3001/persons")
+      .then((response) => {
+        const persons = response.data;
+        setPersons(persons);
+      });
+  };
+
+  useEffect(hook, []);
 
   const addPerson = (event) => {
     event.preventDefault();
