@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-
+import personServices from "./services/persons";
 import Form from "./components/Form";
 import Filter from "./components/Filter";
 import Render from "./components/Render";
@@ -12,18 +12,17 @@ const App = () => {
   const [query, setQuery] = useState("");
 
   const hook = () => {
-    axios
-      .get("http://localhost:3001/persons")
-      .then((response) => {
-        const persons = response.data;
-        setPersons(persons);
-      });
+    axios.get("http://localhost:3001/persons").then((response) => {
+      const persons = response.data;
+      setPersons(persons);
+    });
   };
 
   useEffect(hook, []);
 
   const addPerson = (event) => {
     event.preventDefault();
+    // UP TO THE IF STATEMENT WE'RE TRYING TO CHECK IF THE USER (NAME) ALREADY EXISTS IN THE PERSONS ARRAY
     if (!newName) {
       return;
     }
@@ -37,14 +36,23 @@ const App = () => {
       name: newName,
       number: newNumber,
     };
-    setPersons(persons.concat(person));
+    // Add a (the) new "person" object to the database
+    personServices.create(person).then((createdResponse) => {
+      setPersons(persons.concat(createdResponse));
+      setNewName("");
+      setNewNumber("");
+    });
   };
 
+  //Event handlers for the input elements
   const handleNewName = (event) => setNewName(event.target.value);
   const handleNewNumber = (event) => setNewNumber(event.target.value);
   const handleQuery = (event) => setQuery(event.target.value);
 
-  const queries = persons.filter((person) => person.name.includes(query));
+  //CHOOSE THE SPECIFIC OBJECTS TO BE RENDERED
+  const queries = persons.filter((person) =>
+    person.name.toLowerCase().includes(query.toLowerCase()),
+  );
 
   return (
     <div>
