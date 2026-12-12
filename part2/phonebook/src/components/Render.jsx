@@ -1,13 +1,13 @@
-import Name from './Name'
+import Person from './Person'
 
-
-const Render = ({queries}) => {
+const Render = ({queries, handleDelete}) => {
   return (
-    <>
+    <div>
       {queries.map((person) => (
-        <Name key={person.name} name={person.name} number={person.number} />
+        <Person key={person.id} person={person} handleDelete={handleDelete} />
       ))}
-    </>
+      <button>delete</button>
+    </div>
   )
 };
 
