@@ -4,12 +4,15 @@ import personService from "./services/persons";
 import Form from "./components/Form";
 import Filter from "./components/Filter";
 import Render from "./components/Render";
+import Notification from "./components/Notifications";
+import './index.css'
 
 const App = () => {
   const [persons, setPersons] = useState([]);
   const [newName, setNewName] = useState("");
   const [newNumber, setNewNumber] = useState("");
   const [query, setQuery] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   const hook = () => {
     axios.get("http://localhost:3001/persons").then((response) => {
@@ -44,8 +47,13 @@ const App = () => {
     // Add a (the) new "person" object to the database
     personService.create(newPerson).then((createdResponse) => {
       setPersons(persons.concat(createdResponse));
+      setSuccessMessage(`${newPerson.name} have been added successfully!`);
+      setTimeout(()=>{
+        setSuccessMessage(null)
+      }, 5000)
       setNewName(""); // make the input box empty
       setNewNumber(""); // same as above
+      showSuccess(`${newPerson.name} has been added successfully!`)
     });
   };
 
@@ -63,6 +71,7 @@ const App = () => {
         .remove(id)
         .then((response) => {
           setPersons(persons.filter((person) => person.id !== id));
+          showSuccess(`${response.data.name} has been deleted successfully!`)
         })
         .catch((error) => {
           if (error.response?.status === 404) {
@@ -95,8 +104,17 @@ const App = () => {
 
       setNewName("");
       setNewNumber("");
+      showSuccess(`${changedPerson.name}'s phone number has been updated successfully!`)
     });
   };
+
+  const showSuccess = (message)=>{
+    setSuccessMessage(message);
+
+    setTimeout(()=>{
+      setSuccessMessage(null)
+    }, 5000)
+  }
 
   //CHOOSE THE SPECIFIC OBJECTS TO BE RENDERED
   const queries = persons.filter((person) =>
@@ -106,6 +124,7 @@ const App = () => {
   return (
     <div>
       <Filter query={query} handleQuery={handleQuery} />
+      <Notification message={successMessage} />
       <Form
         newName={newName}
         newNumber={newNumber}
