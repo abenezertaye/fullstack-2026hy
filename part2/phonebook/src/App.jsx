@@ -5,19 +5,18 @@ import Form from "./components/Form";
 import Filter from "./components/Filter";
 import Render from "./components/Render";
 import Notification from "./components/Notifications";
-import './index.css'
+import "./index.css";
 
 const App = () => {
   const [persons, setPersons] = useState([]);
   const [newName, setNewName] = useState("");
   const [newNumber, setNewNumber] = useState("");
   const [query, setQuery] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
+  const [notificationMessage, setNotificationMessage] = useState("");
 
   const hook = () => {
     axios.get("http://localhost:3001/persons").then((response) => {
-      const persons = response.data;
-      setPersons(persons);
+      setPersons(response.data);
     });
   };
 
@@ -47,13 +46,9 @@ const App = () => {
     // Add a (the) new "person" object to the database
     personService.create(newPerson).then((createdResponse) => {
       setPersons(persons.concat(createdResponse));
-      setSuccessMessage(`${newPerson.name} have been added successfully!`);
-      setTimeout(()=>{
-        setSuccessMessage(null)
-      }, 5000)
       setNewName(""); // make the input box empty
       setNewNumber(""); // same as above
-      showSuccess(`${newPerson.name} has been added successfully!`)
+      showNotification(`${newPerson.name} has been added successfully!`, "success");
     });
   };
 
@@ -71,7 +66,10 @@ const App = () => {
         .remove(id)
         .then((response) => {
           setPersons(persons.filter((person) => person.id !== id));
-          showSuccess(`${response.data.name} has been deleted successfully!`)
+          showNotification(
+            `${response.data.name} has been deleted successfully!`,
+            "success"
+          );
         })
         .catch((error) => {
           if (error.response?.status === 404) {
@@ -100,21 +98,33 @@ const App = () => {
         persons.map((person) =>
           person.id === changedPerson.id ? response : person,
         ),
-      );
+      )
 
       setNewName("");
       setNewNumber("");
-      showSuccess(`${changedPerson.name}'s phone number has been updated successfully!`)
+      showNotification(
+        `${changedPerson.name}'s phone number has been updated successfully!`,
+        "success"
+      );
+    }).catch((error) => {
+      if (error.response?.status === 404) {
+        showNotification(
+          `Information of ${person.name} has already been removed fromt the server`,
+          "error"
+        );
+
+        setPersons(persons.filter(p=> p.id !== person.id ))
+      }
     });
   };
 
-  const showSuccess = (message)=>{
-    setSuccessMessage(message);
+  const showNotification = (message, type) => {
+    setNotificationMessage({ message, type });
 
-    setTimeout(()=>{
-      setSuccessMessage(null)
-    }, 5000)
-  }
+    setTimeout(() => {
+      setNotificationMessage({message: null, type:null});
+    }, 5000);
+  };
 
   //CHOOSE THE SPECIFIC OBJECTS TO BE RENDERED
   const queries = persons.filter((person) =>
@@ -124,7 +134,10 @@ const App = () => {
   return (
     <div>
       <Filter query={query} handleQuery={handleQuery} />
-      <Notification message={successMessage} />
+      <Notification
+        message={notificationMessage.message}
+        type={notificationMessage.type}
+      />
       <Form
         newName={newName}
         newNumber={newNumber}
