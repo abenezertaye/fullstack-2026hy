@@ -32,6 +32,19 @@ app.get("/api/persons", (request, response) => {
   response.json(persons);
 });
 
+app.get("/api/persons/:id", (request, response) => {
+  const id = request.params.id;
+  const person = persons.find((person) => person.id === `${id}`);
+  if (person) {
+    response.send(`
+      <p>Name: ${person.name}</p>
+      <p>Phone no.: ${person.number}</p>
+    `);
+  } else {
+    response.status(404).end();
+  }
+});
+
 app.get("/api/info", (request, response) => {
   //create time variables
   const now = new Date();
@@ -40,7 +53,7 @@ app.get("/api/info", (request, response) => {
   //send the response
   response.send(
     `<p>Phonebook has info for ${persons.length} people.</p>
-    <p>${localDate} ${localTime}</p>`
+    <p>${localDate} ${localTime}</p>`,
   );
 });
 
