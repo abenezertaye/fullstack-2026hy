@@ -1,6 +1,8 @@
 const express = require("express");
 const app = express();
 
+app.use(express.json());
+
 let persons = [
   {
     id: "1",
@@ -60,11 +62,37 @@ app.get("/api/info", (request, response) => {
 });
 
 // delete requests
-app.delete('/api/persons/:id', (request, response)=>{
-  const id = request.params.id
-  persons = persons.filter(person=>person.id !== id)
-  response.status(204).end()
-})
+app.delete("/api/persons/:id", (request, response) => {
+  const id = request.params.id;
+  persons = persons.filter((person) => person.id !== id);
+  response.status(204).end();
+});
+
+//POST Requests
+app.post("/api/persons", (request, response) => {
+  const body = request.body;
+
+  if (!body.name || !body.number) {
+    return response.status(400).json({ error: "missing data entry" });
+  }
+
+  const name = persons.find((person) => person.name === body.name);
+
+  if(name){
+    return response.status(400).json({
+      error:"person already exists"
+    })
+  }
+
+  const person = {
+    id: String(Math.floor(Math.random() * 100000)),
+    name: body.name,
+    number: body.number,
+  };
+
+  persons = persons.concat(person);
+  response.json(person);
+});
 
 const PORT = 3001;
 
