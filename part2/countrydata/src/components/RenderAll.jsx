@@ -1,5 +1,5 @@
 import CountryDetails from "./CountryDetails";
-import Render from "../componetns/Render";
+import Render from "./Render";
 
 const RenderAll = ({ countries, query, handleCountry }) => {
   if (!query) return null;
