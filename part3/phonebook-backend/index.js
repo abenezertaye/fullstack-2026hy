@@ -1,7 +1,10 @@
 const express = require("express");
+const morgan = require("morgan");
 const app = express();
 
 app.use(express.json());
+morgan.token('type', (req, res)=> JSON.stringify(req.body))
+app.use(morgan(":method :url :status :res[content-length] - :response-time ms :type"))
 
 let persons = [
   {
@@ -78,10 +81,10 @@ app.post("/api/persons", (request, response) => {
 
   const name = persons.find((person) => person.name === body.name);
 
-  if(name){
+  if (name) {
     return response.status(400).json({
-      error:"person already exists"
-    })
+      error: "person already exists",
+    });
   }
 
   const person = {
