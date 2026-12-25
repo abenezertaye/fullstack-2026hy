@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import personService from "./services/persons";
 import Form from "./components/Form";
 import Filter from "./components/Filter";
@@ -15,9 +14,9 @@ const App = () => {
   const [notificationMessage, setNotificationMessage] = useState("");
 
   const hook = () => {
-    axios.get("http://localhost:3001/persons").then((response) => {
-      setPersons(response.data);
-    });
+    personService.getAll().then(response=>{
+      setPersons(response)
+    })
   };
 
   useEffect(hook, []);
@@ -67,7 +66,7 @@ const App = () => {
         .then((response) => {
           setPersons(persons.filter((person) => person.id !== id));
           showNotification(
-            `${response.data.name} has been deleted successfully!`,
+            `${response.name} has been deleted successfully!`,
             "success"
           );
         })
