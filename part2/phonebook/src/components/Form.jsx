@@ -7,7 +7,7 @@ const Form = ({
 }) => {
   return (
     <div>
-      <h2>Numbers</h2>
+      <h2>add new</h2>
       <form>
         <div>
           name: <input value={newName} onChange={handleNewName} />
