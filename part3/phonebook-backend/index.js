@@ -1,10 +1,14 @@
 const express = require("express");
 const morgan = require("morgan");
+const cors = require("cors");
 const app = express();
 
 app.use(express.json());
-morgan.token('type', (req, res)=> JSON.stringify(req.body))
-app.use(morgan(":method :url :status :res[content-length] - :response-time ms :type"))
+app.use(cors());
+morgan.token("type", (req, res) => JSON.stringify(req.body));
+app.use(
+  morgan(":method :url :status :res[content-length] - :response-time ms :type"),
+);
 
 let persons = [
   {
@@ -36,6 +40,7 @@ app.get("/", (request, response) => {
 });
 
 app.get("/api/persons", (request, response) => {
+  console.log(persons)
   response.json(persons);
 });
 
@@ -67,8 +72,13 @@ app.get("/api/info", (request, response) => {
 // delete requests
 app.delete("/api/persons/:id", (request, response) => {
   const id = request.params.id;
+  const person = persons.find(p=> p.id === id)
+
+  if(!person){
+    return response.status(404).end()
+  }
   persons = persons.filter((person) => person.id !== id);
-  response.status(204).end();
+  response.json(person);
 });
 
 //POST Requests
@@ -97,7 +107,7 @@ app.post("/api/persons", (request, response) => {
   response.json(person);
 });
 
-const PORT = process.env.PORT || 3001
+const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
   console.log(`Server listening at PORT ${PORT}`);
 });
